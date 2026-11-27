@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="bn"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>HisabBook – হিসাববই</title>
+<style>
+:root{--bg:#f3f1ec;--card:#fff;--tx:#1d2a26;--mut:#6b7772;--pri:#0f6b5a;--onp:#fff;--ok:#1e8a4c;--warn:#c98a00;--bad:#c23a2e;--bd:#e3e0d8;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);color-scheme:light}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#121816;--card:#1c2421;--tx:#e8eeeb;--mut:#93a09a;--pri:#3cc0a3;--onp:#06231c;--ok:#4cc27d;--warn:#e0b040;--bad:#ef6b5e;--bd:#2c3733;color-scheme:dark}}
+:root[data-theme=dark]{--bg:#121816;--card:#1c2421;--tx:#e8eeeb;--mut:#93a09a;--pri:#3cc0a3;--onp:#06231c;--ok:#4cc27d;--warn:#e0b040;--bad:#ef6b5e;--bd:#2c3733;color-scheme:dark}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--tx);font:16px/1.5 "Noto Sans Bengali","Hind Siliguri",system-ui,-apple-system,"Segoe UI",sans-serif}
+main{max-width:880px;margin:0 auto;padding:16px 14px 96px}
+h1{font-size:1.35rem;margin:4px 0 12px}h2{font-size:1.05rem;margin:18px 0 8px}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:16px;padding:14px;margin-bottom:12px}
+.hero{background:var(--pri);color:var(--onp);border:0}.hero small{opacity:.85}.big{font-size:2.1rem;font-weight:700;line-height:1.2}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px}
+.mut{color:var(--mut);font-size:.88rem}.in{color:var(--ok)}.out{color:var(--bad)}
+button,select,input,textarea{font:inherit;color:var(--tx)}
+.btn{border:1px solid var(--bd);background:var(--card);border-radius:12px;padding:11px 14px;min-height:44px;cursor:pointer}
+.btn.p{background:var(--pri);color:var(--onp);border-color:var(--pri);font-weight:600}.btn.d{color:var(--bad)}
+.btn:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:2px solid var(--pri);outline-offset:2px}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.sp{justify-content:space-between}
+input,select,textarea{width:100%;background:var(--bg);border:1px solid var(--bd);border-radius:10px;padding:10px;min-height:44px}
+label{display:block;margin:10px 0 4px;font-size:.88rem;color:var(--mut)}
+.bar{height:9px;border-radius:9px;background:var(--bd);overflow:hidden;margin:6px 0}.bar i{display:block;height:100%;background:var(--pri)}
+.li{display:flex;justify-content:space-between;gap:10px;padding:10px 0;border-bottom:1px solid var(--bd)}.li:last-child{border:0}
+nav{position:fixed;left:0;right:0;bottom:0;display:flex;background:var(--card);border-top:1px solid var(--bd);padding-bottom:env(safe-area-inset-bottom,0px);z-index:5}
+nav button{flex:1;border:0;background:none;padding:9px 2px;font-size:.72rem;color:var(--mut);cursor:pointer;min-height:52px}
+nav button b{display:block;font-size:1.2rem;font-weight:400}nav button.on{color:var(--pri);font-weight:700}
+#st{position:fixed;top:calc(env(safe-area-inset-top,0px) + 6px);right:10px;font-size:.72rem;padding:2px 9px;border-radius:9px;background:var(--card);border:1px solid var(--bd);z-index:6}
+#m{position:fixed;inset:0;background:rgba(0,0,0,.5);display:none;align-items:flex-end;justify-content:center;z-index:9}
+#m>div{background:var(--card);width:100%;max-width:520px;max-height:92%;overflow:auto;border-radius:18px 18px 0 0;padding:16px}
+.tabs{display:flex;gap:6px}.tabs .btn{flex:1;padding:8px}.tabs .btn.on{background:var(--pri);color:var(--onp)}
+.warn{border-color:var(--warn)}.scroll{overflow-x:auto}
+@media (min-width:900px){nav{top:0;right:auto;width:190px;flex-direction:column;border-top:0;border-right:1px solid var(--bd);padding-top:24px}
+nav button{flex:0;text-align:left;padding:12px 18px;font-size:.95rem}nav button b{display:inline;margin-right:8px}main{margin-left:190px;max-width:none;padding:24px 32px}main>.w{max-width:820px;margin:0 auto}#m{align-items:center}#m>div{border-radius:18px}}
+</style></head><body>
+<div id="st"></div><nav id="nv"></nav><main><div class="w" id="v"></div></main><div id="m"><div id="mc"></div></div>
+<script>
+const T={home:['হোম','Home'],tx:['লেনদেন','Transactions'],wal:['ওয়ালেট','Wallets'],bud:['বাজেট','Budgets'],rep:['রিপোর্ট','Reports'],set:['সেটিংস','Settings'],
+bal:['মোট ব্যালেন্স','Total balance'],inc:['আয়','Income'],exp:['ব্যয়','Expense'],sav:['সঞ্চয়','Savings'],rec:['সাম্প্রতিক লেনদেন','Recent transactions'],
+addE:['ব্যয় যোগ','Add expense'],addI:['আয় যোগ','Add income'],xf:['ট্রান্সফার','Transfer'],mw:['ওয়ালেট ম্যানেজ','Manage wallets'],
+amt:['পরিমাণ','Amount'],desc:['বিবরণ','Description'],cat:['ক্যাটেগরি','Category'],w:['ওয়ালেট','Wallet'],from:['থেকে','From'],to:['যাতে','To'],date:['তারিখ','Date'],note:['নোট','Notes'],
+save:['সংরক্ষণ','Save'],cancel:['বাতিল','Cancel'],del:['মুছুন','Delete'],edit:['এডিট','Edit'],none:['কিছু নেই','Nothing yet'],all:['সব','All'],
+name:['নাম','Name'],open:['শুরুর ব্যালেন্স','Opening balance'],addW:['নতুন ওয়ালেট','New wallet'],spent:['খরচ','Spent'],left:['বাকি','Remaining'],budget:['বাজেট','Budget'],
+b80:['বাজেটের ৮০% ছাড়িয়েছে','80% of budget used'],b100:['বাজেট ছাড়িয়ে গেছে','Budget exceeded'],neg:['ব্যালেন্সের বেশি খরচ করা যাবে না','Not enough balance in this wallet'],
+catSp:['ক্যাটেগরি অনুযায়ী খরচ','Spending by category'],lang:['ভাষা','Language'],theme:['থিম','Theme'],allowNeg:['নেগেটিভ ব্যালেন্সের অনুমতি','Allow negative balances'],
+day:['আজ','Today'],week:['৭ দিন','7 days'],month:['এই মাস','This month'],year:['এই বছর','This year'],custom:['কাস্টম','Custom'],
+daily:['দৈনিক ব্যয়','Daily expenses'],wb:['ওয়ালেটের ব্যালেন্স','Wallet balances'],vs:['গত মাসের তুলনায়','vs last month'],net:['নিট সঞ্চয়','Net savings'],
+bk:['ব্যাকআপ ও রিস্টোর','Backup and restore'],expJ:['JSON এক্সপোর্ট','Export JSON'],expC:['CSV এক্সপোর্ট','Export CSV'],imp:['ইমপোর্ট (পেস্ট বা ফাইল)','Import (paste or file)'],
+test:['স্বয়ংক্রিয় টেস্ট চালান','Run self-test'],reset:['সব ডেটা মুছুন','Erase all data'],search:['খুঁজুন','Search'],newC:['নতুন ক্যাটেগরি','New category'],cats:['ক্যাটেগরি','Categories'],
+off:['অফলাইন','Offline'],on:['অনলাইন','Online'],sure:['নিশ্চিত?','Are you sure?'],hasTx:['এই ওয়ালেটে লেনদেন আছে, আগে সেগুলো মুছুন','This wallet has transactions; remove them first'],
+sameW:['দুটি ওয়ালেট আলাদা হতে হবে','Choose two different wallets'],badAmt:['সঠিক পরিমাণ দিন','Enter a valid amount'],ovw:['বর্তমান সব ডেটা প্রতিস্থাপিত হবে। চালিয়ে যাবেন?','This will replace all current data. Continue?'],badF:['ব্যাকআপ ফাইল সঠিক নয়, কিছু বদলায়নি','Invalid backup; nothing was changed'],done:['সম্পন্ন','Done']};
+let S,L='bn',V='home',F={},RP={p:'month'},mem=null;
+const t=k=>(T[k]||[k,k])[L=='bn'?0:1],esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const uid=()=>crypto.randomUUID?crypto.randomUUID():Date.now().toString(36)+Math.random().toString(36).slice(2);
+const f=n=>'৳'+(+n||0).toLocaleString(L=='bn'?'bn-BD':'en-US',{maximumFractionDigits:2});
+const r2=n=>Math.round(n*100)/100,$=i=>document.getElementById(i);
+const nowS=()=>new Date(Date.now()-new Date().getTimezoneOffset()*6e4).toISOString().slice(0,16);
+const ymd=d=>new Date(d.getTime()-d.getTimezoneOffset()*6e4).toISOString().slice(0,10);
+function defs(){const c=(id,b,e,ty)=>({id,n:[b,e],t:ty});return{v:1,set:{neg:false,lang:'bn',theme:'auto'},
+wallets:[{id:'w1',name:'Cash',open:0},{id:'w2',name:'bKash',open:0},{id:'w3',name:'Nagad',open:0},{id:'w4',name:'Bank',open:0}],
+cats:[c('c1','খাবার','Food','e'),c('c2','যাতায়াত','Transport','e'),c('c3','শিক্ষা','Education','e'),c('c4','কেনাকাটা','Shopping','e'),c('c5','বিল','Bills','e'),c('c6','হল ও আবাসন','Hall and accommodation','e'),c('c7','চিকিৎসা','Medical','e'),c('c8','বিনোদন','Entertainment','e'),c('c9','অন্যান্য','Other','e'),c('i1','বেতন','Salary','i'),c('i2','ভাতা','Allowance','i'),c('i3','অন্যান্য আয়','Other income','i')],
+txs:[],budgets:{}}}
+const idb=()=>new Promise((res,rej)=>{const r=indexedDB.open('hisabbook',1);r.onupgradeneeded=()=>r.result.createObjectStore('kv');r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)});
+async function load(){try{const d=await idb();return await new Promise(r=>{const q=d.transaction('kv').objectStore('kv').get('s');q.onsuccess=()=>r(q.result);q.onerror=()=>r(null)})}catch(e){return null}}
+async function save(){mem=JSON.stringify(S);try{const d=await idb();d.transaction('kv','readwrite').objectStore('kv').put(JSON.parse(mem),'s')}catch(e){}}
+const cn=id=>{const c=S.cats.find(x=>x.id==id);return c?c.n[L=='bn'?0:1]||c.n[0]:'—'};
+const wn=id=>(S.wallets.find(x=>x.id==id)||{name:'?'}).name;
+function bal(w,txs=S.txs){let b=w.open;for(const x of txs){if(x.type=='income'&&x.w==w.id)b+=x.a;else if(x.type=='expense'&&x.w==w.id)b-=x.a;else if(x.type=='transfer'){if(x.w==w.id)b-=x.a;if(x.to==w.id)b+=x.a}}return r2(b)}
+const total=()=>r2(S.wallets.reduce((s,w)=>s+bal(w),0));
+const inR=(x,a,b)=>{const d=x.d.slice(0,10);return d>=a&&d<=b};
+const sum=(l,ty)=>r2(l.filter(x=>x.type==ty).reduce((s,x)=>s+x.a,0));
+const mRange=()=>{const n=new Date(),y=n.getFullYear(),m=n.getMonth();return[ymd(new Date(y,m,1)),ymd(new Date(y,m+1,0))]};
+function okNeg(list){if(S.set.neg)return true;return S.wallets.every(w=>{const nb=bal(w,list);return nb>=0||nb>=bal(w)})}
+function go(v){V=v;render()}
+function render(){document.documentElement.lang=L;document.documentElement.dataset.theme=S.set.theme=='auto'?'':S.set.theme;
+const ic={home:'⌂',tx:'☰',wal:'◍',bud:'◔',rep:'▤',set:'⚙'};
+$('nv').innerHTML=Object.keys(ic).map(k=>`<button class="${V==k?'on':''}" onclick="go('${k}')"><b>${ic[k]}</b>${t(k)}</button>`).join('');
+$('v').innerHTML=({home,tx,wal,bud,rep,set})[V]();net()}
+function net(){const o=navigator.onLine;$('st').textContent=(o?'● ':'○ ')+t(o?'on':'off')}
+addEventListener('online',net);addEventListener('offline',net);
+function txRow(x){const s=x.type=='income'?'+':x.type=='expense'?'−':'⇄';const c=x.type=='income'?'in':x.type=='expense'?'out':'';
+const sub=x.type=='transfer'?wn(x.w)+' → '+wn(x.to):cn(x.cat)+' · '+wn(x.w);
+return`<div class="li"><div><div>${esc(x.desc)||t(x.type=='transfer'?'xf':x.type=='income'?'inc':'exp')}</div><div class="mut">${esc(sub)} · ${x.d.replace('T',' ')}</div></div>
+<div style="text-align:right"><div class="${c}">${s}${f(x.a)}</div><button class="btn" style="padding:2px 10px;min-height:32px" onclick="txForm('${x.id}')">${t('edit')}</button></div></div>`}
+function bRow(c,spent){const b=S.budgets[c.id]||0;if(!b)return'';const p=spent/b*100,col=p>=100?'var(--bad)':p>=80?'var(--warn)':'var(--pri)';
+return`<div class="card ${p>=80?'warn':''}"><div class="row sp"><b>${esc(cn(c.id))}</b><span class="mut">${t('budget')} ${f(b)}</span></div><div class="bar"><i style="width:${Math.min(p,100)}%;background:${col}"></i></div>
+<div class="row sp mut"><span>${t('spent')} ${f(spent)}</span><span>${t('left')} ${f(Math.max(b-spent,0))}</span></div>${p>=100?`<div class="out">⚠ ${t('b100')}</div>`:p>=80?`<div style="color:var(--warn)">⚠ ${t('b80')}</div>`:''}</div>`}
+const spentBy=l=>{const m={};l.filter(x=>x.type=='expense').forEach(x=>m[x.cat]=(m[x.cat]||0)+x.a);return m};
+function home(){const[a,b]=mRange(),l=S.txs.filter(x=>inR(x,a,b)),i=sum(l,'income'),e=sum(l,'expense'),sp=spentBy(l);
+const cs=Object.entries(sp).sort((x,y)=>y[1]-x[1]);
+return`<h1>হিসাববই · HisabBook</h1><div class="card hero"><small>${t('bal')}</small><div class="big">${f(total())}</div></div>
+<div class="grid"><div class="card"><div class="mut">${t('inc')}</div><b class="in">${f(i)}</b></div><div class="card"><div class="mut">${t('exp')}</div><b class="out">${f(e)}</b></div><div class="card"><div class="mut">${t('sav')}</div><b>${f(r2(i-e))}</b></div></div>
+<div class="row"><button class="btn p" onclick="txForm(null,'expense')">− ${t('addE')}</button><button class="btn p" onclick="txForm(null,'income')">+ ${t('addI')}</button><button class="btn" onclick="txForm(null,'transfer')">⇄ ${t('xf')}</button><button class="btn" onclick="go('wal')">${t('mw')}</button></div>
+${S.cats.filter(c=>c.t=='e').map(c=>bRow(c,sp[c.id]||0)).join('').length?`<h2>${t('bud')}</h2>`+S.cats.filter(c=>c.t=='e').map(c=>bRow(c,sp[c.id]||0)).join(''):''}
+<h2>${t('catSp')}</h2><div class="card">${cs.length?cs.map(([k,v])=>`<div class="row sp"><span>${esc(cn(k))}</span><span>${f(v)}</span></div><div class="bar"><i style="width:${v/e*100}%"></i></div>`).join(''):`<span class="mut">${t('none')}</span>`}</div>
+<h2>${t('rec')}</h2><div class="card">${S.txs.length?[...S.txs].sort((x,y)=>y.d.localeCompare(x.d)).slice(0,5).map(txRow).join(''):`<span class="mut">${t('none')}</span>`}</div>`}
+function tx(){const q=(F.q||'').toLowerCase();let l=S.txs.filter(x=>(!F.ty||x.type==F.ty)&&(!F.w||x.w==F.w||x.to==F.w)&&(!F.c||x.cat==F.c)&&(!F.a||x.d.slice(0,10)>=F.a)&&(!F.b||x.d.slice(0,10)<=F.b)&&(!F.min||x.a>=+F.min)&&(!F.max||x.a<=+F.max)&&(!q||(x.desc+' '+(x.note||'')).toLowerCase().includes(q)));
+l.sort((x,y)=>y.d.localeCompare(x.d));const o=(arr,v)=>`<option value="">${t('all')}</option>`+arr.map(([k,n])=>`<option value="${k}" ${v==k?'selected':''}>${esc(n)}</option>`).join('');
+return`<h1>${t('tx')}</h1><div class="row"><button class="btn p" onclick="txForm(null,'expense')">− ${t('addE')}</button><button class="btn p" onclick="txForm(null,'income')">+ ${t('addI')}</button><button class="btn" onclick="txForm(null,'transfer')">⇄ ${t('xf')}</button></div>
+<div class="card" style="margin-top:12px"><input placeholder="${t('search')}" value="${esc(F.q||'')}" oninput="F.q=this.value;fl()" id="fq">
+<div class="grid"><div><label>${t('inc')}/${t('exp')}</label><select onchange="F.ty=this.value;fl()">${o([['income',t('inc')],['expense',t('exp')],['transfer',t('xf')]],F.ty)}</select></div>
+<div><label>${t('w')}</label><select onchange="F.w=this.value;fl()">${o(S.wallets.map(w=>[w.id,w.name]),F.w)}</select></div>
+<div><label>${t('cat')}</label><select onchange="F.c=this.value;fl()">${o(S.cats.map(c=>[c.id,cn(c.id)]),F.c)}</select></div>
+<div><label>${t('from')}</label><input type="date" value="${F.a||''}" onchange="F.a=this.value;fl()"></div><div><label>${t('to')}</label><input type="date" value="${F.b||''}" onchange="F.b=this.value;fl()"></div>
+<div><label>min ৳</label><input inputmode="decimal" value="${F.min||''}" onchange="F.min=this.value;fl()"></div><div><label>max ৳</label><input inputmode="decimal" value="${F.max||''}" onchange="F.max=this.value;fl()"></div></div></div>
+<div class="card">${l.length?l.map(txRow).join(''):`<span class="mut">${t('none')}</span>`}</div>`}
+function fl(){const p=$('fq')&&document.activeElement==$('fq');const s=$('fq')?$('fq').selectionStart:0;render();if(p){$('fq').focus();$('fq').setSelectionRange(s,s)}}
+function wal(){return`<h1>${t('wal')}</h1><div class="card hero"><small>${t('bal')}</small><div class="big">${f(total())}</div></div>`+S.wallets.map(w=>`<div class="card"><div class="row sp"><div><b>${esc(w.name)}</b><div class="mut">${t('open')}: ${f(w.open)}</div></div><div class="big" style="font-size:1.4rem">${f(bal(w))}</div></div>
+<div class="row" style="margin-top:8px"><button class="btn" onclick="wForm('${w.id}')">${t('edit')}</button><button class="btn d" onclick="wDel('${w.id}')">${t('del')}</button></div></div>`).join('')+`<button class="btn p" onclick="wForm()">+ ${t('addW')}</button>`}
+function wForm(id){const w=S.wallets.find(x=>x.id==id)||{name:'',open:0};M(`<h1>${id?t('edit'):t('addW')}</h1><label>${t('name')}</label><input id="wn" value="${esc(w.name)}"><label>${t('open')}</label><input id="wo" inputmode="decimal" value="${w.open||''}">
+<div class="row" style="margin-top:14px"><button class="btn p" onclick="wSave('${id||''}')">${t('save')}</button><button class="btn" onclick="M()">${t('cancel')}</button></div>`)}
+function wSave(id){const n=$('wn').value.trim(),o=+($('wo').value||0);if(!n||isNaN(o))return alert(t('badAmt'));
+if(id){const w=S.wallets.find(x=>x.id==id),old=w.open;w.open=o;if(!okNeg(S.txs)){w.open=old;return alert(t('neg'))}w.name=n}else S.wallets.push({id:uid(),name:n,open:r2(o)});save();M();render()}
+function wDel(id){if(S.txs.some(x=>x.w==id||x.to==id))return alert(t('hasTx'));if(confirm(t('sure'))){S.wallets=S.wallets.filter(x=>x.id!=id);save();render()}}
+function bud(){const[a,b]=mRange(),sp=spentBy(S.txs.filter(x=>inR(x,a,b)));
+return`<h1>${t('bud')}</h1>`+S.cats.filter(c=>c.t=='e').map(c=>`<div class="card"><div class="row sp"><b>${esc(cn(c.id))}</b><span class="mut">${t('spent')} ${f(sp[c.id]||0)}</span></div>
+<input inputmode="decimal" placeholder="৳ ${t('budget')}" value="${S.budgets[c.id]||''}" onchange="S.budgets['${c.id}']=Math.max(0,+this.value||0);save();render()">${bRow(c,sp[c.id]||0).replace(/^<div class="card[^"]*">/,'<div>')}</div>`).join('')+
+`<h2>${t('cats')}</h2><div class="card">${S.cats.map(c=>`<div class="li"><span>${esc(cn(c.id))} <span class="mut">${c.t=='e'?t('exp'):t('inc')}</span></span><button class="btn d" style="min-height:32px;padding:2px 10px" onclick="cDel('${c.id}')">${t('del')}</button></div>`).join('')}
+<label>${t('newC')}</label><input id="cnn"><div class="row" style="margin-top:8px"><button class="btn" onclick="cAdd('e')">+ ${t('exp')}</button><button class="btn" onclick="cAdd('i')">+ ${t('inc')}</button></div></div>`}
+function cAdd(ty){const n=$('cnn').value.trim();if(!n)return;S.cats.push({id:uid(),n:[n,n],t:ty});save();render()}
+function cDel(id){if(S.txs.some(x=>x.cat==id))return alert(t('hasTx'));if(confirm(t('sure'))){S.cats=S.cats.filter(c=>c.id!=id);delete S.budgets[id];save();render()}}
+function rng(){const n=new Date(),T0=ymd(n),p=RP.p;if(p=='day')return[T0,T0];if(p=='week')return[ymd(new Date(n-6*864e5)),T0];if(p=='month')return mRange();if(p=='year')return[n.getFullYear()+'-01-01',n.getFullYear()+'-12-31'];return[RP.a||'0000-01-01',RP.b||'9999-12-31']}
+function rep(){const[a,b]=rng(),l=S.txs.filter(x=>inR(x,a,b)),i=sum(l,'income'),e=sum(l,'expense'),sp=Object.entries(spentBy(l)).sort((x,y)=>y[1]-x[1]);
+const n=new Date(),pm=[ymd(new Date(n.getFullYear(),n.getMonth()-1,1)),ymd(new Date(n.getFullYear(),n.getMonth(),0))],pe=sum(S.txs.filter(x=>inR(x,pm[0],pm[1])),'expense'),ce=sum(S.txs.filter(x=>inR(x,...mRange())),'expense');
+const days={};l.filter(x=>x.type=='expense').forEach(x=>{const d=x.d.slice(0,10);days[d]=(days[d]||0)+x.a});const dk=Object.keys(days).sort().slice(-14),mx=Math.max(1,...dk.map(k=>days[k]));
+return`<h1>${t('rep')}</h1><div class="tabs">${['day','week','month','year','custom'].map(p=>`<button class="btn ${RP.p==p?'on':''}" onclick="RP.p='${p}';render()">${t(p)}</button>`).join('')}</div>
+${RP.p=='custom'?`<div class="grid"><div><label>${t('from')}</label><input type="date" value="${RP.a||''}" onchange="RP.a=this.value;render()"></div><div><label>${t('to')}</label><input type="date" value="${RP.b||''}" onchange="RP.b=this.value;render()"></div></div>`:''}
+<div class="grid" style="margin-top:12px"><div class="card"><div class="mut">${t('inc')}</div><b class="in">${f(i)}</b></div><div class="card"><div class="mut">${t('exp')}</div><b class="out">${f(e)}</b></div><div class="card"><div class="mut">${t('net')}</div><b>${f(r2(i-e))}</b></div></div>
+<div class="card"><div class="mut">${t('vs')}</div>${f(ce)} / ${f(pe)}</div>
+<h2>${t('catSp')}</h2><div class="card">${sp.length?sp.map(([k,v])=>`<div class="row sp"><span>${esc(cn(k))}</span><span>${f(v)} · ${Math.round(v/e*100)}%</span></div><div class="bar"><i style="width:${v/e*100}%"></i></div>`).join(''):`<span class="mut">${t('none')}</span>`}</div>
+<h2>${t('daily')}</h2><div class="card scroll"><div style="display:flex;align-items:flex-end;gap:6px;height:110px;min-width:${dk.length*36}px">${dk.map(k=>`<div style="flex:1;text-align:center;font-size:.65rem"><div style="background:var(--pri);border-radius:5px 5px 0 0;height:${days[k]/mx*80}px"></div>${k.slice(8)}</div>`).join('')||`<span class="mut">${t('none')}</span>`}</div></div>
+<h2>${t('wb')}</h2><div class="card">${S.wallets.map(w=>`<div class="row sp"><span>${esc(w.name)}</span><b>${f(bal(w))}</b></div>`).join('')}</div>`}
+function set(){return`<h1>${t('set')}</h1><div class="card"><label>${t('lang')}</label><select onchange="L=S.set.lang=this.value;save();render()"><option value="bn" ${L=='bn'?'selected':''}>বাংলা</option><option value="en" ${L=='en'?'selected':''}>English</option></select>
+<label>${t('theme')}</label><select onchange="S.set.theme=this.value;save();render()">${['auto','light','dark'].map(x=>`<option ${S.set.theme==x?'selected':''}>${x}</option>`).join('')}</select>
+<label><input type="checkbox" style="width:auto;min-height:0" ${S.set.neg?'checked':''} onchange="S.set.neg=this.checked;save()"> ${t('allowNeg')}</label></div>
+<div class="card"><b>${t('bk')}</b><div class="row" style="margin:8px 0"><button class="btn" onclick="ex('j')">${t('expJ')}</button><button class="btn" onclick="ex('c')">${t('expC')}</button></div>
+<label>${t('imp')}</label><input type="file" accept=".json,application/json" onchange="fileIn(this)"><textarea id="bx" rows="6" style="margin-top:8px;font:.75rem monospace"></textarea>
+<div class="row" style="margin-top:8px"><button class="btn" onclick="$('bx').select();document.execCommand('copy')">Copy</button><button class="btn p" onclick="imp()">${t('imp').split(' ')[0]}</button></div></div>
+<div class="card row"><button class="btn" onclick="selfTest()">${t('test')}</button><button class="btn d" onclick="if(confirm(t('sure'))){S=defs();S.set.lang=L;save();render()}">${t('reset')}</button></div>`}
+function ex(k){$('bx').value=k=='j'?JSON.stringify(S,null,1):'id,type,date,amount,wallet,to,category,description,notes\n'+S.txs.map(x=>[x.id,x.type,x.d,x.a,wn(x.w),x.to?wn(x.to):'',x.cat?cn(x.cat):'',x.desc,x.note||''].map(v=>'"'+String(v??'').replace(/"/g,'""')+'"').join(',')).join('\n')}
+function fileIn(i){const r=new FileReader();r.onload=()=>$('bx').value=r.result;if(i.files[0])r.readAsText(i.files[0])}
+function imp(){try{const d=JSON.parse($('bx').value);const ids=new Set((d.wallets||[]).map(w=>w.id));if(!Array.isArray(d.wallets)||!Array.isArray(d.txs)||!Array.isArray(d.cats)||!d.set||!d.budgets||typeof d.budgets!='object'||d.wallets.some(w=>!w.id||typeof w.open!='number'||!w.name)||d.txs.some(x=>!(x.a>0)||!ids.has(x.w)||!['income','expense','transfer'].includes(x.type)||(x.type=='transfer'&&!ids.has(x.to))||typeof x.d!='string'))throw 0;
+if(!confirm(t('ovw')))return;S=d;L=S.set.lang||'bn';save();render()}catch(e){alert(t('badF'))}}
+function selfTest(){const w={id:'a',open:500},o={id:'b',open:1000},r=[];let l=[];const ck=(n,v,e)=>r.push((v==e?'✓ ':'✗ ')+n+' = '+v);
+l.push({id:1,type:'expense',a:40,w:'a'});ck('500−40',bal(w,l),460);l.push({id:2,type:'income',a:200,w:'a'});ck('+200',bal(w,l),660);l[0].a=50;ck('edit 40→50',bal(w,l),650);l.shift();ck('delete',bal(w,l),700);
+l.push({id:3,type:'transfer',a:300,w:'a',to:'b'});ck('Cash',bal(w,l),400);ck('bKash',bal(o,l),1300);ck('total',bal(w,l)+bal(o,l),1700);alert(r.join('\n'))}
+function M(h){$('m').style.display=h?'flex':'none';if(h)$('mc').innerHTML=h}
+let TY='expense';
+function txForm(id,ty){const x=S.txs.find(y=>y.id==id)||{type:ty||TY,d:nowS(),w:S.wallets[0]?.id,a:'',desc:'',note:''};TY=x.type;formBody(x,id)}
+function formBody(x,id){const ty=TY,cs=S.cats.filter(c=>c.t==(ty=='income'?'i':'e')),wo=(v)=>S.wallets.map(w=>`<option value="${w.id}" ${v==w.id?'selected':''}>${esc(w.name)} (${f(bal(w))})</option>`).join('');
+M(`<h1>${id?t('edit'):t(ty=='expense'?'addE':ty=='income'?'addI':'xf')}</h1><div class="tabs">${['expense','income','transfer'].map(k=>`<button class="btn ${ty==k?'on':''}" onclick="swTy('${k}','${id||''}')">${t(k=='expense'?'exp':k=='income'?'inc':'xf')}</button>`).join('')}</div>
+<label>${t('amt')}</label><input id="fa" inputmode="decimal" value="${x.a}" placeholder="৳0">
+<label>${ty=='transfer'?t('from'):t('w')}</label><select id="fw">${wo(x.w)}</select>
+${ty=='transfer'?`<label>${t('to')}</label><select id="ft">${wo(x.to||S.wallets.find(w=>w.id!=x.w)?.id)}</select>`:`<label>${t('cat')}</label><select id="fc">${cs.map(c=>`<option value="${c.id}" ${x.cat==c.id?'selected':''}>${esc(cn(c.id))}</option>`).join('')}</select>`}
+<label>${t('desc')}</label><input id="fd" value="${esc(x.desc)}"><label>${t('date')}</label><input id="fe" type="datetime-local" value="${x.d}"><label>${t('note')}</label><textarea id="fn" rows="2">${esc(x.note||'')}</textarea>
+<div class="row" style="margin-top:14px"><button class="btn p" onclick="txSave('${id||''}')">${t('save')}</button>${id?`<button class="btn d" onclick="txDel('${id}')">${t('del')}</button>`:''}<button class="btn" onclick="M()">${t('cancel')}</button></div>`)}
+function swTy(k,id){TY=k;const old=S.txs.find(y=>y.id==id);formBody({type:k,d:$('fe').value,w:$('fw').value,a:$('fa').value,desc:$('fd').value,note:$('fn').value,cat:old?.cat},id)}
+function txSave(id){const a=r2(+$('fa').value);if(!(a>0))return alert(t('badAmt'));const x={id:id||uid(),type:TY,a,w:$('fw').value,d:$('fe').value||nowS(),desc:$('fd').value.trim(),note:$('fn').value.trim()};
+if(TY=='transfer'){x.to=$('ft').value;if(x.to==x.w)return alert(t('sameW'))}else x.cat=$('fc').value;
+const nl=S.txs.filter(y=>y.id!=id).concat(x);if(!okNeg(nl))return alert(t('neg'));S.txs=nl;save();M();render()}
+function txDel(id){if(!confirm(t('sure')))return;const nl=S.txs.filter(y=>y.id!=id);if(!okNeg(nl))return alert(t('neg'));S.txs=nl;save();M();render()}
+(async()=>{S=await load();if(!S||!S.wallets)S=defs();L=S.set.lang||'bn';render()})();
+</script></body></html>
